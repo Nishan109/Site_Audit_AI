@@ -100,6 +100,8 @@ test("real stage boundaries can stream parallel activity before the report, with
     return { ...report, initialReviewTiming: activity.timing() };
   });
   assert.match(streamed.headers.get("Content-Type")!, /application\/x-ndjson/);
+  assert.equal(streamed.headers.get("Cache-Control"), "no-store, no-transform");
+  assert.equal(streamed.headers.get("X-Accel-Buffering"), "no");
   const events: ReviewEvent[] = [];
   const result = readReviewResponse(streamed, signal(), (event) => {
     events.push(event);

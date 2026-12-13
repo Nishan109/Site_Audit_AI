@@ -19,6 +19,8 @@ import { buildAccessibilityAudit } from "./accessibility";
 import { auditActivity } from "./audit-activity";
 import type { ReviewStageEvent } from "../review-progress";
 
+const INITIAL_RESEARCH_BUDGET_MS = 25_000;
+
 export async function analyzeWebsite(
   rawUrl: unknown,
   requestSignal: AbortSignal,
@@ -49,8 +51,19 @@ export async function analyzeWebsite(
     const research = await activity.run(
       "research",
       async () => {
+        // Keep optional research from using most of the main review's deadline.
+        const researchSignal = AbortSignal.any([
+          signal,
+          AbortSignal.timeout(INITIAL_RESEARCH_BUDGET_MS),
+        ]);
         try {
-          return await researchWebsite(evidence.url, signal, evidence.pages);
+          const result = await researchWebsite(
+            evidence.url,
+            researchSignal,
+            evidence.pages,
+          );
+          researchSignal.throwIfAborted();
+          return result;
         } catch {
           signal.throwIfAborted();
           evidence.warnings.push(

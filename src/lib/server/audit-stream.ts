@@ -126,7 +126,13 @@ function streamAudit(
     },
   });
   return new Response(body, {
-    headers: { ...headers, "Content-Type": `${REVIEW_STREAM}; charset=utf-8` },
+    headers: {
+      ...headers,
+      // Compression can buffer small progress events and heartbeats.
+      "Cache-Control": "no-store, no-transform",
+      "X-Accel-Buffering": "no",
+      "Content-Type": `${REVIEW_STREAM}; charset=utf-8`,
+    },
   });
 }
 

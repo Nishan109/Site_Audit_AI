@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const REVIEW_STREAM = "application/x-ndjson";
 export const REVIEW_PROTOCOL_VERSION = 1;
-export const REVIEW_HEARTBEAT_MS = 10_000;
+export const REVIEW_HEARTBEAT_MS = 5_000;
 export const REVIEW_QUIET_MS = 25_000;
 
 export const REVIEW_PHASES = [
