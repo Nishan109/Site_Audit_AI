@@ -2,10 +2,12 @@
 
 import { useMemo, useState } from "react";
 import { dashboardModel } from "@/lib/dashboard";
+import { timedOutAssessments } from "@/lib/review-progress";
 import { AuditResult, FixStep } from "@/lib/types";
 import QuickWinsSection from "./QuickWinsSection";
 import AccessibilitySection from "./AccessibilitySection";
 import Icon from "./Icon";
+import { ReviewNotice } from "./ReviewWorkspace";
 import AdCreativeStudio from "./AdCreativeStudio";
 import CreativeComparison from "./CreativeComparison";
 import MessagingSection from "./MessagingSection";
@@ -61,6 +63,10 @@ export default function TabPanel({
   const [battlecards, setBattlecards] = useState<BattlecardsState | null>(null);
   const [loadingBattlecards, setLoadingBattlecards] = useState(false);
   const [battlecardsError, setBattlecardsError] = useState<string | null>(null);
+  const unavailable = timedOutAssessments(result.initialReviewTiming).find(
+    ([id]) => id === (activeTab === "aeo" ? "ai-visibility" : activeTab),
+  );
+  const visibleTab = unavailable ? undefined : activeTab;
 
   const triggerSpyAgent = async () => {
     setLoadingBattlecards(true);
@@ -88,13 +94,18 @@ export default function TabPanel({
 
   return (
     <div className="report-content" id="tab-panel">
+      {unavailable && (
+        <ReviewNotice>
+          This assessment reached its time limit. Use Run again to retry it.
+        </ReviewNotice>
+      )}
       <div hidden={activeTab !== "adgenerator"}>
         <AdCreativeStudio key={result.url} url={result.url} />
       </div>
       <div hidden={activeTab !== "comparator"}>
         <CreativeComparison key={result.url} url={result.url} />
       </div>
-      <div hidden={activeTab !== "messaging"}>
+      <div hidden={visibleTab !== "messaging"}>
         <MessagingSection
           key={result.analysisId || result.analyzedAt}
           collectedPages={collectedPages}
@@ -105,7 +116,7 @@ export default function TabPanel({
           onFixStepsLoaded={onFixStepsLoaded}
         />
       </div>
-      <div hidden={activeTab !== "seo"}>
+      <div hidden={visibleTab !== "seo"}>
         <SEOSection
           key={result.analysisId || result.analyzedAt}
           collectedPages={collectedPages}
@@ -116,7 +127,7 @@ export default function TabPanel({
           onFixStepsLoaded={onFixStepsLoaded}
         />
       </div>
-      <div hidden={activeTab !== "ux"}>
+      <div hidden={visibleTab !== "ux"}>
         <UXSection
           key={result.analysisId || result.analyzedAt}
           collectedPages={collectedPages}
@@ -127,7 +138,7 @@ export default function TabPanel({
           onFixStepsLoaded={onFixStepsLoaded}
         />
       </div>
-      <div hidden={activeTab !== "conversion"}>
+      <div hidden={visibleTab !== "conversion"}>
         <ConversionSection
           key={result.analysisId || result.analyzedAt}
           collectedPages={result.pagesAnalyzed ? collectedPages : undefined}
@@ -164,7 +175,7 @@ export default function TabPanel({
           }
         />
       </div>
-      <div hidden={activeTab !== "aeo"}>
+      <div hidden={visibleTab !== "aeo"}>
         <AIVisibilitySection
           key={result.analysisId || result.analyzedAt}
           analysis={result.aeoAnalysis}

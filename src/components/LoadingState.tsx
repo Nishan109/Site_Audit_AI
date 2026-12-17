@@ -27,7 +27,9 @@ function outcome(
   progress: NonNullable<StageProgress["settled"]>,
 ) {
   if (progress.status === "unavailable")
-    return "Continuing with collected website evidence.";
+    return stage[0] === "research"
+      ? "Continuing with collected website evidence."
+      : "This assessment reached its time limit.";
   if (progress.status === "failed") return "This step could not finish.";
   const count = progress.count;
   if (count === undefined) return "Work completed.";

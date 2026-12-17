@@ -57,7 +57,7 @@ export interface FixStep {
 }
 
 export interface AuditScores {
-  Messaging: number;
+  Messaging: number | null;
   UX: number | null;
   SEO: number | null;
   Conversion: number | null;

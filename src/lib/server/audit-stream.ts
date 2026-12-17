@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import {
+  REVIEW_ANALYSIS_LIMIT_MS,
   REVIEW_HEARTBEAT_MS,
   REVIEW_PROTOCOL_VERSION,
   REVIEW_STREAM,
@@ -139,7 +140,7 @@ function streamAudit(
 export async function auditResponse(
   request: Request,
   analyze: typeof analyzeWebsite,
-  timeoutMs = 160_000,
+  timeoutMs = REVIEW_ANALYSIS_LIMIT_MS,
   complete?: CompleteReport,
 ) {
   try {

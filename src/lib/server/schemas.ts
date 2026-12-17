@@ -39,7 +39,7 @@ export const verifiedQuickWinSchema = quickWinSchema.extend({
 });
 export const auditSchema = z.object({
   summary: z.string().min(15), overview: z.string().min(30),
-  scores: z.object({ Messaging: scoreSchema, UX: scoreSchema.nullable(), SEO: scoreSchema.nullable(), Conversion: scoreSchema.nullable(), AEO: scoreSchema.nullable() }),
+  scores: z.object({ Messaging: scoreSchema.nullable(), UX: scoreSchema.nullable(), SEO: scoreSchema.nullable(), Conversion: scoreSchema.nullable(), AEO: scoreSchema.nullable() }),
   topIssues: z.array(z.union([uxIssueSchema, seoIssueSchema, conversionIssueSchema, issueSchema])).max(6), messaging: z.array(messagingIssueSchema).max(4), ux: z.array(uxIssueSchema).max(4), seo: z.array(seoIssueSchema).max(4), conversion: z.array(conversionIssueSchema).max(4),
   quickWins: z.array(verifiedQuickWinSchema).max(6),
   aeoAnalysis: z.object({ overallScore: scoreSchema.nullable(), structuredDataScore: scoreSchema.nullable(), contentReadabilityScore: scoreSchema.nullable(), entityCoverageScore: scoreSchema.nullable(), faqPresenceScore: scoreSchema.nullable(), schemaMarkupTypes: z.array(z.string()), issues: z.array(z.union([aiVisibilityIssueSchema, issueSchema])).max(4), review: aiVisibilityReviewSchema.optional() }),

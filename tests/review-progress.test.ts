@@ -6,6 +6,7 @@ import { AuditError } from "../src/lib/server/errors";
 import {
   applyReviewEvent,
   REVIEW_STREAM,
+  timedOutAssessments,
   type ReviewEvent,
   type ReviewProgress,
 } from "../src/lib/review-progress";
@@ -202,6 +203,49 @@ test("a blocking failure and server deadline produce terminal errors instead of 
   await assert.rejects(
     readReviewResponse(deadline, signal(), () => {}),
     { code: "ANALYSIS_TIMEOUT" },
+  );
+});
+
+test("an assessment deadline preserves a finished sibling and ignores late results", async (t) => {
+  const budget = new AbortController();
+  const started = Promise.withResolvers<AbortSignal>();
+  const late = Promise.withResolvers<string>();
+  const events: string[] = [];
+  t.mock.method(AbortSignal, "timeout", () => budget.signal);
+  const response = await auditResponse(request(), async (_url, signal, emit) => {
+    const activity = auditActivity(signal, emit);
+    const [messaging, ux] = await Promise.all([
+      activity.runTimed("messaging", 65_000, (scope) => {
+        started.resolve(scope);
+        return late.promise;
+      }),
+      activity.run("ux", () => report.ux),
+    ]);
+    assert.equal(messaging, null);
+    return {
+      ...report,
+      scores: { ...report.scores, Messaging: null },
+      messaging: [],
+      messagingAnalysis: undefined,
+      ux,
+      initialReviewTiming: activity.timing(),
+    };
+  });
+  const result = readReviewResponse(response, signal(), (event) => {
+    if (event.type === "stage_settled")
+      events.push(`${event.stage}:${event.status}`);
+  });
+  const scope = await started.promise;
+  budget.abort(new DOMException("Assessment time limit", "TimeoutError"));
+  const completed = await result;
+  late.resolve("Unverified late draft");
+  assert.equal(scope.aborted, true);
+  assert.deepEqual(events, ["ux:complete", "messaging:unavailable"]);
+  assert.deepEqual(completed.ux, report.ux);
+  assert.equal(completed.scores.Messaging, null);
+  assert.deepEqual(
+    timedOutAssessments(completed.initialReviewTiming).map(([id]) => id),
+    ["messaging"],
   );
 });
 

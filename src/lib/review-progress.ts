@@ -4,6 +4,9 @@ export const REVIEW_STREAM = "application/x-ndjson";
 export const REVIEW_PROTOCOL_VERSION = 1;
 export const REVIEW_HEARTBEAT_MS = 5_000;
 export const REVIEW_QUIET_MS = 25_000;
+export const REVIEW_ANALYSIS_LIMIT_MS = 275_000;
+// Allow for authentication, report storage, and transfer beyond analysis time.
+export const REVIEW_CLIENT_LIMIT_MS = 315_000;
 
 export const REVIEW_PHASES = [
   {
@@ -147,6 +150,14 @@ export type InitialReviewTiming = {
     status: "complete" | "unavailable";
   }[];
 };
+
+export function timedOutAssessments(timing?: InitialReviewTiming) {
+  return REVIEW_PHASES[1].stages.filter(([id]) =>
+    timing?.stages.some(
+      ({ stage, status }) => id === stage && status === "unavailable",
+    ),
+  );
+}
 
 export type StageProgress = {
   startedMs: number;

@@ -36,8 +36,10 @@ import {
 import type { PageSpeedReport } from "@/lib/pagespeed";
 import {
   applyReviewEvent,
+  REVIEW_CLIENT_LIMIT_MS,
   REVIEW_STREAM,
   reviewClock,
+  timedOutAssessments,
   type ReviewProgress,
 } from "@/lib/review-progress";
 import { readReviewResponse, ReviewResponseError } from "@/lib/review-response";
@@ -163,7 +165,7 @@ export default function ReviewWorkspace({
       }
       request.current?.abort();
       const controller = new AbortController();
-      const deadline = AbortSignal.timeout(175_000);
+      const deadline = AbortSignal.timeout(REVIEW_CLIENT_LIMIT_MS);
       const signal = AbortSignal.any([controller.signal, deadline]);
       const startedAt = performance.now();
       request.current = controller;
@@ -355,6 +357,7 @@ export default function ReviewWorkspace({
         quickwins: result.quickWins.length,
       }
     : {};
+  const incompleteAreas = timedOutAssessments(result?.initialReviewTiming);
   return (
     <>
       <AppShell
@@ -461,6 +464,13 @@ export default function ReviewWorkspace({
                     your updated view to keep them.
                   </span>
                 </div>
+              )}
+              {!!incompleteAreas.length && (
+                <p className={reviewStyles.notice} role="status">
+                  <Icon name="info" width="16" height="16" />
+                  {incompleteAreas.map(([, name]) => name).join(", ")} timed out.
+                  This report includes the assessments that finished.
+                </p>
               )}
               <ReportHeader
                 key={result.analysisId || result.analyzedAt}
